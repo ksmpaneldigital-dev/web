@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Khmer Video Translator Studio</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+      </div>
+      <div>
+        <h1>Khmer Video Translator</h1>
+        <p class="subtitle">ស្វ័យប្រវត្តិ · AI Subtitle &amp; Dubbing Studio</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="engine-pills" id="enginePills" aria-label="Engine status"></div>
+      <button type="button" class="btn btn-ghost" id="btnOpenSettings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>ការកំណត់</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Input & Quick Controls -->
+    <section class="card hero-card">
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="ជ្រើស ឬទម្លាក់វីដេអូ">
+        <input type="file" id="videoFileInput" accept="video/*" hidden>
+        <div class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <div class="drop-text">
+          <strong id="selectedVideoLabel">ទម្លាក់វីដេអូទីនេះ ឬចុចដើម្បីជ្រើសឯកសារ</strong>
+          <span id="selectedVideoMeta">គាំទ្រ MP4, MKV, MOV, WEBM, AVI · ឬជ្រើសវីដេអូខាងក្រោម</span>
+        </div>
+      </div>
+
+      <div class="upload-progress hidden" id="uploadProgressWrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="uploadProgressBar" style="width: 0%"></div>
+        </div>
+        <span id="uploadProgressText">0%</span>
+      </div>
+
+      <div class="video-library" id="videoLibrary"></div>
+
+      <div class="quick-options">
+        <label class="field">
+          <span>ភាសាគោលដៅ</span>
+          <select id="quickTarget"></select>
+        </label>
+        <label class="field">
+          <span>សំឡេង AI (Voice)</span>
+          <select id="quickVoice">
+            <option value="km-KH-PisethNeural">ខ្មែរ — ប្រុស (Piseth)</option>
+            <option value="km-KH-SreymomNeural">ខ្មែរ — ស្រី (Sreymom)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>លទ្ធផល (Mode)</span>
+          <select id="quickMode">
+            <option value="both">Subtitle + សំឡេងបកប្រែ</option>
+            <option value="dub">សំឡេងបកប្រែ (Dubbing)</option>
+            <option value="subtitle">Subtitle តែប៉ុណ្ណោះ</option>
+          </select>
+        </label>
+        <div class="field">
+          <span>ឯកសារ .SRT (ស្រេចចិត្ត)</span>
+          <div class="srt-picker">
+            <input type="file" id="srtFileInput" accept=".srt" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPickSrt">+ ភ្ជាប់ .srt</button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="btnClearSrt" title="លុប .srt">×</button>
+            <span class="srt-name" id="srtName">ស្វ័យប្រវត្តិ (STT)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-cta">
+        <button type="button" class="btn btn-primary btn-lg" id="btnAutoStart">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span>Start បកប្រែស្វ័យប្រវត្តិ</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-lg" id="btnPrepareEdit">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+          <span>បកប្រែ → កែ Subtitle មុន</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Live Progress & Stepper -->
+    <section class="card progress-card hidden" id="progressCard" aria-live="polite">
+      <div class="card-head">
+        <h2>ដំណើរការផ្ទាល់ (Live Progress)</h2>
+        <span class="status-badge" id="jobStatusBadge">រង់ចាំ</span>
+      </div>
+
+      <ol class="stepper" id="stepper">
+        <li data-step="1"><span class="dot">1</span><span class="label">Audio</span></li>
+        <li data-step="2"><span class="dot">2</span><span class="label">STT</span></li>
+        <li data-step="3"><span class="dot">3</span><span class="label">Translate</span></li>
+        <li data-step="4"><span class="dot">4</span><span class="label">Dubbing</span></li>
+        <li data-step="5"><span class="dot">5</span><span class="label">Export</span></li>
+      </ol>
+
+      <div class="progress-summary">
+        <span id="progressMessage">កំពុងចាប់ផ្ដើម...</span>
+        <strong class="tabular" id="progressPercent">0%</strong>
+      </div>
+      <div class="progress-track lg">
+        <div class="progress-fill gradient" id="progressFill" style="width: 0%"></div>
+      </div>
+
+      <details class="log-panel" open>
+        <summary>កំណត់ត្រាដំណើរការ (Live Log)</summary>
+        <pre class="log-console" id="logConsole"></pre>
+      </details>
+    </section>
+
+    <!-- Dual Video Preview Studio -->
+    <section class="card preview-card" id="previewCard">
+      <div class="card-head">
+        <h2>មើលវីដេអូផ្ទាល់ (Video Studio Preview)</h2>
+        <div class="mobile-tabs" role="tablist">
+          <button type="button" class="tab active" data-pane="original">វីដេអូដើម</button>
+          <button type="button" class="tab" data-pane="output">វីដេអូលទ្ធផល</button>
+        </div>
+      </div>
+
+      <div class="preview-grid">
+        <div class="video-pane active" data-pane="original">
+          <div class="pane-label">
+            <span>ដើម (Original)</span>
+            <small id="origNameLabel">មិនទាន់ជ្រើស</small>
+          </div>
+          <div class="video-shell">
+            <video id="originalVideo" controls playsinline preload="metadata"></video>
+            <div class="video-empty" id="origEmpty">ជ្រើសវីដេអូដើម្បីមើលជាមុន</div>
+          </div>
+        </div>
+
+        <div class="video-pane" data-pane="output">
+          <div class="pane-label">
+            <span>លទ្ធផល (Translated)</span>
+            <small id="outNameLabel">មិនទាន់មាន</small>
+          </div>
+          <div class="video-shell">
+            <video id="outputVideo" controls playsinline preload="metadata"></video>
+            <div class="video-empty" id="outEmpty">វីដេអូបកប្រែនឹងបង្ហាញនៅទីនេះ</div>
+          </div>
+          <div class="download-row hidden" id="downloadRow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Subtitle Editor -->
+    <section class="card editor-card hidden" id="editorCard">
+      <div class="card-head">
+        <div>
+          <h2>កែសម្រួល Subtitle (Subtitle Editor)</h2>
+          <p class="muted">ចុចលើម៉ោងដើម្បីរំកិលវីដេអូដើម · កែរួចចុច «បង្កើតសំឡេង &amp; វីដេអូ»</p>
+        </div>
+        <div class="editor-tools">
+          <input type="search" id="subtitleSearch" placeholder="ស្វែងរកប្រយោគ..." class="search-input">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnAddCue">+ បន្ថែម</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnRenderEdited">▶ បង្កើតសំឡេង &amp; វីដេអូ</button>
+        </div>
+      </div>
+
+      <div class="subtitle-meta" id="subtitleMeta">0 ប្រយោគ</div>
+      <div class="subtitle-list" id="subtitleList"></div>
+    </section>
+
+    <!-- Output History -->
+    <section class="card outputs-card">
+      <div class="card-head">
+        <h2>ឯកសារលទ្ធផលថ្មីៗ (Output Files)</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshOutputs">↻ ធ្វើឱ្យស្រស់</button>
+      </div>
+      <div class="outputs-list" id="outputsList"></div>
+    </section>
+  </main>
+
+  <!-- Settings Dialog -->
+  <dialog id="settingsDialog" class="dialog">
+    <form method="dialog" id="settingsForm" class="dialog-body">
+      <div class="dialog-head">
+        <h2>ការកំណត់ &amp; API Keys</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseSettings" aria-label="Close">×</button>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>ភាសាដើម (Source)</span>
+          <select id="cfgSource"></select>
+        </label>
+        <label class="field">
+          <span>ភាសាគោលដៅ (Target)</span>
+          <select id="cfgTarget"></select>
+        </label>
+        <label class="field">
+          <span>STT Engine (ស្គាល់សំឡេង)</span>
+          <select id="cfgStt">
+            <option value="auto">Auto (ជ្រើសស្វ័យប្រវត្តិ)</option>
+            <option value="gemini">Gemini API (ណែនាំ)</option>
+            <option value="openai">OpenAI Whisper API</option>
+            <option value="whisper">Local Whisper</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Translator Engine (បកប្រែ)</span>
+          <select id="cfgTranslator">
+            <option value="auto">Auto (ជ្រើសស្វ័យប្រវត្តិ)</option>
+            <option value="gemini">Gemini API (ខ្មែរធម្មជាតិ)</option>
+            <option value="openai">OpenAI GPT</option>
+            <option value="free">Free Google Translate</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>សំឡេង AI (Edge-TTS)</span>
+          <input type="text" id="cfgVoice" placeholder="km-KH-PisethNeural">
+        </label>
+        <label class="field">
+          <span>Output Mode</span>
+          <select id="cfgMode">
+            <option value="both">Subtitle + AI Dubbing</option>
+            <option value="dub">AI Dubbing តែប៉ុណ្ណោះ</option>
+            <option value="subtitle">Subtitle តែប៉ុណ្ណោះ</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="slider-row">
+        <label class="field full">
+          <span>កម្រិតសំឡេងដើម (Background Ducking): <strong id="cfgVolLabel">15%</strong></span>
+          <input type="range" id="cfgVolume" min="0" max="100" step="5" value="15">
+        </label>
+      </div>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="cfgBurn" checked>
+        <span>បង្កប់ Subtitle ក្នុងវីដេអូ (Burn-in ASS ជាមួយពុម្ពអក្សរខ្មែរ)</span>
+      </label>
+
+      <div class="divider"></div>
+      <h3>API Keys (រក្សាទុកក្នុង .env តែលើម៉ាស៊ីនអ្នក)</h3>
+      <div class="form-grid">
+        <label class="field">
+          <span>GEMINI_API_KEY <em class="key-state" id="geminiKeyState"></em></span>
+          <input type="password" id="cfgGeminiKey" autocomplete="off" placeholder="ទុកទំនេរបើមិនចង់ប្ដូរ">
+        </label>
+        <label class="field">
+          <span>OPENAI_API_KEY <em class="key-state" id="openaiKeyState"></em></span>
+          <input type="password" id="cfgOpenaiKey" autocomplete="off" placeholder="ទុកទំនេរបើមិនចង់ប្ដូរ">
+        </label>
+      </div>
+
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost" id="btnCancelSettings">បោះបង់</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveSettings">រក្សាទុកការកំណត់</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast-host" id="toastHost" aria-live="assertive"></div>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
